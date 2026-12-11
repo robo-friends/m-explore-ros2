@@ -16,7 +16,7 @@ jobs:
             ros_distribution: humble
           - docker_image: ubuntu:noble
             ros_distribution: jazzy
-          - docker_image: ubuntu:noble
+          - docker_image: ubuntu:resolute
             ros_distribution: lyrical
     container:
       image: ${{ matrix.docker_image }}
