@@ -18,15 +18,13 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rcpputils REQUIRED)
 find_package(geometry_msgs REQUIRED)
-find_package(image_geometry REQUIRED)
 find_package(map_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
-
-find_package(Boost REQUIRED COMPONENTS thread)
 
 # OpenCV is required for merging without initial positions
 find_package(OpenCV REQUIRED)
@@ -38,22 +36,8 @@ message(WARNING "This package supports OpenCV 3, but some features may not be "
 "available. Upgrade to OpenCV 4 to take advantage of all features.")
 endif()
 
-set(DEPENDENCIES
-  rclcpp
-  geometry_msgs
-  image_geometry
-  map_msgs
-  nav_msgs
-  tf2_geometry_msgs
-  tf2
-  tf2_ros
-  OpenCV
-)
-
 ## Specify additional locations of header files
 include_directories(
-  # ${Boost_INCLUDE_DIRS}
-  # ${OpenCV_INCLUDE_DIRS}
   include
 )
 
@@ -88,18 +72,28 @@ $<INSTALL_INTERFACE:include>)
 target_include_directories(combine_grids PUBLIC
   "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
   "$<INSTALL_INTERFACE:include>"
-  ${rclcpp_INCLUDE_DIRS}
   ${OpenCV_INCLUDE_DIRS}
 )
 
-target_link_libraries(combine_grids ${rclcpp_LIBRARIES} ${OpenCV_LIBS})
-# target_link_libraries(combine_grids ${OpenCV_LIBRARIES})
+target_link_libraries(combine_grids PUBLIC
+  ${geometry_msgs_TARGETS}
+  ${nav_msgs_TARGETS}
+  ${OpenCV_LIBS}
+  rclcpp::rclcpp
+  rcpputils::rcpputils
+  tf2::tf2
+)
 
-target_link_libraries(map_merge combine_grids)
-# target_link_libraries(map_merge)
-
-ament_target_dependencies(map_merge ${DEPENDENCIES})
-ament_target_dependencies(combine_grids ${DEPENDENCIES})
+target_link_libraries(map_merge
+  combine_grids
+  ${geometry_msgs_TARGETS}
+  ${map_msgs_TARGETS}
+  ${nav_msgs_TARGETS}
+  rclcpp::rclcpp
+  tf2::tf2
+  tf2_geometry_msgs::tf2_geometry_msgs
+  tf2_ros::tf2_ros
+)
 
 install(
   TARGETS combine_grids
@@ -155,7 +149,7 @@ if(BUILD_TESTING)
   # ensure that test data are downloaded before we run tests
   # add_dependencies(test_merging_pipeline ${PROJECT_NAME}_map00.pgm ${PROJECT_NAME}_map05.pgm ${PROJECT_NAME}_2011-08-09-12-22-52.pgm ${PROJECT_NAME}_2012-01-28-11-12-01.pgm)
   target_link_libraries(test_merging_pipeline combine_grids ${catkin_LIBRARIES})
-  
+
 endif()
 
 

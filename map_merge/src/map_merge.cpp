@@ -162,7 +162,7 @@ void MapMerge::topicSubscribing()
       RCLCPP_INFO(logger_, "adding robot [%s] to system", robot_name.c_str());
       {
         // We don't lock since because of ROS2 default executor only a callback can run at a time
-        // std::lock_guard<boost::shared_mutex> lock(subscriptions_mutex_);
+        // std::lock_guard<std::shared_mutex> lock(subscriptions_mutex_);
         subscriptions_.emplace_front();
         ++subscriptions_size_;
       }
@@ -212,7 +212,7 @@ void MapMerge::mapMerging()
     grids.reserve(subscriptions_size_);
     {
       // We don't lock since because of ROS2 default executor only a callback can run
-      // boost::shared_lock<boost::shared_mutex> lock(subscriptions_mutex_);
+      // std::shared_lock<std::shared_mutex> lock(subscriptions_mutex_);
       for (auto& subscription : subscriptions_) {
         // std::lock_guard<std::mutex> s_lock(subscription.mutex);
 
@@ -259,7 +259,7 @@ void MapMerge::poseEstimation()
 
   {
     // We don't lock since because of ROS2 default executor only a callback can run
-    // boost::shared_lock<boost::shared_mutex> lock(subscriptions_mutex_);
+    // std::shared_lock<std::shared_mutex> lock(subscriptions_mutex_);
     for (auto& subscription : subscriptions_) {
       // std::lock_guard<std::mutex> s_lock(subscription.mutex);
       grids.push_back(subscription.readonly_map);
