@@ -6,9 +6,9 @@ if(NOT CMAKE_C_STANDARD)
   set(CMAKE_C_STANDARD 99)
 endif()
 
-# Default to C++14
+# Default to C++17
 if(NOT CMAKE_CXX_STANDARD)
-  set(CMAKE_CXX_STANDARD 14)
+  set(CMAKE_CXX_STANDARD 17)
 endif()
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
@@ -32,31 +32,17 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rclcpp_action REQUIRED)
 find_package(std_msgs REQUIRED)
-find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(tf2 REQUIRED)
-find_package(tf2_geometry_msgs REQUIRED)
 find_package(nav2_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(map_msgs REQUIRED)
 find_package(visualization_msgs REQUIRED)
 find_package(nav2_costmap_2d REQUIRED)
 find_package(explore_lite_msgs REQUIRED)
-
-set(DEPENDENCIES
-  rclcpp
-  std_msgs
-  sensor_msgs
-  tf2
-  tf2_ros
-  nav2_msgs
-  nav_msgs
-  map_msgs
-  nav2_costmap_2d
-  visualization_msgs
-)
 
 include_directories(
     include
@@ -97,6 +83,7 @@ target_link_libraries(explore PUBLIC
   ${visualization_msgs_TARGETS}
   nav2_costmap_2d::filters
   rclcpp::rclcpp
+  rclcpp_action::rclcpp_action
   tf2::tf2
   tf2_ros::tf2_ros
 )
@@ -138,6 +125,7 @@ ament_export_dependencies(
   nav2_msgs
   nav_msgs
   rclcpp
+  rclcpp_action
   std_msgs
   tf2
   tf2_ros

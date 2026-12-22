@@ -42,6 +42,7 @@
 #include <atomic>
 #include <forward_list>
 #include <mutex>
+#include <shared_mutex>
 #include <unordered_map>
 
 #include <combine_grids/merging_pipeline.h>
@@ -49,8 +50,6 @@
 #include <map_msgs/msg/occupancy_grid_update.hpp>
 #include <nav_msgs/msg/occupancy_grid.hpp>
 #include <rclcpp/rclcpp.hpp>
-
-#include <boost/thread.hpp>
 
 namespace map_merge
 {
@@ -90,7 +89,7 @@ private:
   // owns maps -- iterator safe
   std::forward_list<MapSubscription> subscriptions_;
   size_t subscriptions_size_;
-  boost::shared_mutex subscriptions_mutex_;
+  std::shared_mutex subscriptions_mutex_;
   combine_grids::MergingPipeline pipeline_;
   std::mutex pipeline_mutex_;
 

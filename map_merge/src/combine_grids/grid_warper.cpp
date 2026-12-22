@@ -37,7 +37,11 @@
 
 #include <combine_grids/grid_warper.h>
 
+#include <opencv2/core/version.hpp>
 #include <opencv2/stitching/detail/warpers.hpp>
+#if CV_VERSION_MAJOR >= 5
+#include <opencv2/geometry.hpp>  // invertAffineTransform
+#endif
 
 #include <rcpputils/asserts.hpp>
 
@@ -59,8 +63,8 @@ cv::Rect GridWarper::warp(const cv::Mat& grid, const cv::Mat& transform,
   warpAffine(grid, warped_grid, H, roi.size(), cv::INTER_NEAREST,
              cv::BORDER_CONSTANT,
              cv::Scalar::all(255) /* this is -1 for signed char */);
-  
-  // For verifying results. Throws a rcpputils::AssertionException if the condition fails. 
+
+  // For verifying results. Throws a rcpputils::AssertionException if the condition fails.
   // This function becomes a no-op in release builds.
   rcpputils::assert_true(roi.size() == warped_grid.size());
 

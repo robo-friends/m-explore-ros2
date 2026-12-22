@@ -51,25 +51,34 @@
 #ifdef HAVE_OPENCV_XFEATURES2D
 #include <opencv2/xfeatures2d/nonfree.hpp>
 #endif
+#if CV_VERSION_MAJOR >= 5
+#include <opencv2/xfeatures2d.hpp>  // AKAZE moved to opencv_contrib in OpenCV 5
+#endif
 
 namespace combine_grids
 {
 namespace internal
 {
+#if CV_VERSION_MAJOR >= 5
+using AKAZE = cv::xfeatures2d::AKAZE;
+#else
+using AKAZE = cv::AKAZE;
+#endif
+
 #if CV_VERSION_MAJOR >= 4
 
 static inline cv::Ptr<cv::Feature2D> chooseFeatureFinder(FeatureType type)
 {
   switch (type) {
     case FeatureType::AKAZE:
-      return cv::AKAZE::create();
+      return AKAZE::create();
     case FeatureType::ORB:
       return cv::ORB::create();
     case FeatureType::SURF:
 #ifdef HAVE_OPENCV_XFEATURES2D
       return cv::xfeatures2d::SURF::create();
 #else
-      return cv::AKAZE::create();
+      return AKAZE::create();
 #endif
   }
 

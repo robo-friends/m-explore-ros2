@@ -9,15 +9,15 @@ jobs:
         ros_distribution:
           - humble
           - jazzy
-          - kilted
+          - lyrical
         include:
           # https://dlu.github.io/ros_clock/index.html
           - docker_image: ubuntu:jammy
             ros_distribution: humble
           - docker_image: ubuntu:noble
             ros_distribution: jazzy
-          - docker_image: ubuntu:noble
-            ros_distribution: kilted
+          - docker_image: ubuntu:resolute
+            ros_distribution: lyrical
     container:
       image: ${{ matrix.docker_image }}
     steps:
@@ -39,7 +39,7 @@ jobs:
           cd ros_ws/build/multirobot_map_merge
           ./test_merging_pipeline
       - name: Run gtests manually explore_lite
-        run: |
+        run: |-
           . /opt/ros/${{ matrix.ros_distribution }}/setup.sh && . ros_ws/install/setup.sh
           cd ros_ws/build/explore_lite
           ./test_explore

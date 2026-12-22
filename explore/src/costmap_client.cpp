@@ -36,11 +36,12 @@
  *********************************************************************/
 
 #include <explore/costmap_client.h>
-#include <unistd.h>
 
+#include <chrono>
 #include <functional>
 #include <mutex>
 #include <string>
+#include <thread>
 
 namespace explore
 {
@@ -89,7 +90,7 @@ Costmap2DClient::Costmap2DClient(rclcpp::Node& node, const tf2_ros::Buffer* tf)
   while (!costmap_received_) {
     rclcpp::spin_some(node_.get_node_base_interface());
     // Wait for a second
-    usleep(1000000);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
   }
   // updateFullMap(costmap_msg); // this is already called in the callback of
   // the costmap_sub_
@@ -261,7 +262,7 @@ std::array<unsigned char, 256> init_translation_table()
 {
   std::array<unsigned char, 256> cost_translation_table;
 
-  // lineary mapped from [0..100] to [0..255]
+  // linearly mapped from [0..100] to [0..255]
   for (size_t i = 0; i < 256; ++i) {
     cost_translation_table[i] =
         static_cast<unsigned char>(1 + (251 * (i - 1)) / 97);
